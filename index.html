@@ -94,6 +94,13 @@
     color: #fff;
     border-color: var(--text);
   }
+  /* 세부의제 필터 버튼: 카드 색과 맞춤 */
+  .filter-btn[data-agenda="1"] { background: #eef5ff; border-color: #9ec5f2; color: #3a78bd; }
+  .filter-btn[data-agenda="2"] { background: #fff3e9; border-color: #f3bd8e; color: #c46f2e; }
+  .filter-btn[data-agenda="3"] { background: #eafaf1; border-color: #97d6ae; color: #3f8f5e; }
+  .filter-btn[data-agenda="1"].active { background: #4a90d9; border-color: #4a90d9; color: #fff; }
+  .filter-btn[data-agenda="2"].active { background: #e0884a; border-color: #e0884a; color: #fff; }
+  .filter-btn[data-agenda="3"].active { background: #4fa06e; border-color: #4fa06e; color: #fff; }
 
   .search-bar {
     max-width: var(--wrap);
