@@ -16,10 +16,8 @@
     --border: #e4e7eb;
     --wrap: 760px;
   }
-  /* PC 넓은 화면: 전체 폭을 넓히고 카드를 3열(빈틈 없는 벽돌식)로 */
-  @media (min-width: 1100px) {
-    :root { --wrap: 1440px; }
-  }
+  /* PC 넓은 화면 + 전체 탭: 폭을 넓히고 카드를 3열(빈틈 없는 벽돌식)로 */
+  body.wide { --wrap: 1440px; }
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -488,6 +486,7 @@ function render() {
     (adminMode && hiddenCount ? ` (숨김 ${hiddenCount}건 포함 표시 중)` : '');
 
   if (list.length === 0) {
+    document.body.classList.toggle('wide', columnCount() > 1);
     content.innerHTML = '<div class="empty-msg">해당하는 의견이 없습니다.</div>';
     return;
   }
@@ -530,6 +529,7 @@ function render() {
 
   const cols = columnCount();
   renderedCols = cols;
+  document.body.classList.toggle('wide', cols > 1);
   if (cols === 1) {
     content.innerHTML = cardsHtml;
     return;
@@ -553,7 +553,7 @@ function render() {
 
 let renderedCols = 1;
 function columnCount() {
-  return window.innerWidth >= 1100 ? 3 : 1;
+  return (currentSubject === '전체' && window.innerWidth >= 1100) ? 3 : 1;
 }
 let resizeTimer = null;
 window.addEventListener('resize', () => {
