@@ -14,6 +14,11 @@
     --text: #2c2f33;
     --muted: #8a8f98;
     --border: #e4e7eb;
+    --wrap: 760px;
+  }
+  /* PC 넓은 화면: 전체 폭을 넓히고 카드를 3열(빈틈 없는 벽돌식)로 */
+  @media (min-width: 1100px) {
+    :root { --wrap: 1440px; }
   }
   * { box-sizing: border-box; }
   body {
@@ -46,7 +51,7 @@
     display: flex;
     gap: 6px;
     padding: 12px 12px 0;
-    max-width: 760px;
+    max-width: var(--wrap);
     margin: 0 auto;
   }
   .tab-btn {
@@ -67,7 +72,7 @@
   .tab-btn[data-subject="교사"].active { border-bottom: 3px solid var(--teacher); color: var(--teacher); }
 
   .filters {
-    max-width: 760px;
+    max-width: var(--wrap);
     margin: 0 auto;
     background: var(--card);
     padding: 12px 12px 0;
@@ -93,7 +98,7 @@
   }
 
   .search-bar {
-    max-width: 760px;
+    max-width: var(--wrap);
     margin: 0 auto;
     background: var(--card);
     padding: 10px 12px;
@@ -123,7 +128,7 @@
   }
 
   .summary {
-    max-width: 760px;
+    max-width: var(--wrap);
     margin: 0 auto;
     padding: 10px 16px 0;
     font-size: 0.8rem;
@@ -214,7 +219,7 @@
   .toast.show { opacity: 1; }
 
   .content {
-    max-width: 760px;
+    max-width: var(--wrap);
     margin: 0 auto;
     padding: 12px 12px 60px;
   }
@@ -312,6 +317,17 @@
     font-size: 0.9rem;
   }
   .loading { text-align: center; padding: 40px 0; color: var(--muted); }
+
+  .masonry {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .masonry-col {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .masonry-col .card { margin-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -476,7 +492,7 @@ function render() {
     return;
   }
 
-  content.innerHTML = list.map((o, i) => {
+  const cardsHtml = list.map((o, i) => {
     const metaParts = [];
     if (o.subject === '학생' && o.grade) metaParts.push(`${o.grade}학년`);
     if (o.subject === '학부모') {
@@ -495,7 +511,7 @@ function render() {
     const isSelected = selectedIds.has(o.id);
 
     return `
-      <div class="card agenda-${o.agendaIndex} ${o.hidden ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}" data-id="${o.id}">
+      <div class="card agenda-${o.agendaIndex} ${o.hidden ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}" data-id="${o.id}" data-idx="${i}">
         <div class="card-head">
           <span class="badge ${o.subject}">${o.subject}</span>
           <span class="card-head-right">
@@ -511,7 +527,41 @@ function render() {
       </div>
     `;
   }).join('');
+
+  const cols = columnCount();
+  renderedCols = cols;
+  if (cols === 1) {
+    content.innerHTML = cardsHtml;
+    return;
+  }
+  // 벽돌식 배치: 모든 카드를 첫 열에 넣어 높이를 한 번에 잰 뒤,
+  // 정렬 순서대로 가장 짧은 열에 하나씩 옮긴다 (왼→오 순서 유지 + 빈틈 최소화)
+  content.innerHTML = '<div class="masonry">' +
+    '<div class="masonry-col"></div>'.repeat(cols) + '</div>';
+  const colEls = Array.from(content.querySelectorAll('.masonry-col'));
+  colEls[0].innerHTML = cardsHtml;
+  const cardEls = Array.from(colEls[0].children);
+  const heights = cardEls.map(c => c.offsetHeight + 12);
+  const colH = new Array(cols).fill(0);
+  cardEls.forEach((c, i) => {
+    let k = 0;
+    for (let j = 1; j < cols; j++) if (colH[j] < colH[k] - 1) k = j;
+    if (k !== 0) colEls[k].appendChild(c);
+    colH[k] += heights[i];
+  });
 }
+
+let renderedCols = 1;
+function columnCount() {
+  return window.innerWidth >= 1100 ? 3 : 1;
+}
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (ALL_OPINIONS.length && columnCount() !== renderedCols) render();
+  }, 150);
+});
 
 function loadOpinions() {
   const params = adminMode ? { includeHidden: 'true', password: adminPw } : {};
@@ -596,7 +646,8 @@ document.getElementById('content').addEventListener('click', e => {
   const id = card.dataset.id;
 
   if (e.shiftKey && anchorId) {
-    const cards = Array.from(document.querySelectorAll('#content .card'));
+    const cards = Array.from(document.querySelectorAll('#content .card'))
+      .sort((a, b) => a.dataset.idx - b.dataset.idx); // 3열 배치여도 정렬 순서 기준으로 범위 선택
     const fromIdx = cards.findIndex(c => c.dataset.id === anchorId);
     const toIdx = cards.findIndex(c => c.dataset.id === id);
     if (fromIdx !== -1 && toIdx !== -1) {
