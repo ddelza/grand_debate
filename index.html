@@ -65,9 +65,13 @@
   }
   .tab-btn.active { background: var(--card); color: var(--text); }
   .tab-btn[data-subject="전체"].active { border-bottom: 3px solid var(--text); color: var(--text); }
-  .tab-btn[data-subject="학생"].active { border-bottom: 3px solid var(--student); color: var(--student); }
-  .tab-btn[data-subject="학부모"].active { border-bottom: 3px solid var(--parent); color: var(--parent); }
-  .tab-btn[data-subject="교사"].active { border-bottom: 3px solid var(--teacher); color: var(--teacher); }
+  /* 대상별 탭: 배지 색과 맞춤 (선택 안 됨 = 연한 색, 선택 = 진한 색으로 채움) */
+  .tab-btn[data-subject="학생"] { background: #e6f0fb; color: #3a78bd; }
+  .tab-btn[data-subject="학부모"] { background: #fcefe4; color: #c46f2e; }
+  .tab-btn[data-subject="교사"] { background: #e8f4ec; color: #3f8f5e; }
+  .tab-btn[data-subject="학생"].active { background: var(--student); color: #fff; }
+  .tab-btn[data-subject="학부모"].active { background: var(--parent); color: #fff; }
+  .tab-btn[data-subject="교사"].active { background: var(--teacher); color: #fff; }
 
   .filters {
     max-width: var(--wrap);
